@@ -1,0 +1,60 @@
+/* ========== 全局初始化 CSS ========== */
+:root {
+  --color-white: #FFFFFF;
+  --color-gray-light: #D1D5DB;
+  --color-gray-medium: #9CA3AF;
+  --color-gray-dark: #6B7280;
+  --bg-color: #2a2d30;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  font-family: "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+  background-color: #1a1d29;
+  color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 清除列表样式 */
+ul,
+ol {
+  list-style: none;
+}
+
+/* 清除链接样式 */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* 图片自适应 */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* 按钮、输入框统一样式 */
+button,
+input {
+  font-family: inherit;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+}
+
+/* 表格初始化 */
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
