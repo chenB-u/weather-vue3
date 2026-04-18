@@ -11,6 +11,7 @@
   const inputValue = ref('')
   function chanceCity() {
     cityName.value = inputValue.value
+    inputValue.value = ''
   }
 </script>
 

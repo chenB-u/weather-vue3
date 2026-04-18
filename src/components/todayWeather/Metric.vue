@@ -27,11 +27,7 @@ async function getWeatherInfo() {
     alert("天气信息获取失败失败")
   }
 }
-
 getWeatherInfo()
-  //这里太难了，执行顺序有很大问题，我预期应该是改变城市触发pinia里面的set改变id值，然后执行组件里的getWeatherInfo。
-  // 但是太讨厌了，为什么getWeatherInfo执行的那么块啊，企图用await控制它等一等未果，虽然现在看起来很简单，为什么我没有一开始想到监视它啊！！！我的一下午！！！
-  //当然这里的watch要写在外面
 watch(cityId,async () => {
   await getWeatherInfo()
 })

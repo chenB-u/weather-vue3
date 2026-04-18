@@ -2,7 +2,7 @@
 defineOptions({
   name: 'Sun'
 })
-import { ref } from 'vue'
+import { ref, onUnmounted } from 'vue'
 import emitter from '../../utiles/emitter'
 import axios from 'axios'
 import {useWeatherStore} from '../../store/weather'
@@ -19,11 +19,12 @@ function formatDate(data:any) {
   return time
 }
 //拿到来自Metric组件的今日日期，格式化并获取日出日落时间
-let data:any = ref('')
-emitter.on('sendWeatherInfo', async (value:any) => {
+const handler =  async (value:any) => {
    data.value = formatDate(value.obsTime)
    await getSun()
-})
+}
+let data:any = ref('')
+emitter.on('sendWeatherInfo', handler)
 let sunriseTime:any = ref('')
 let sunsetTime:any = ref('')
 //封装函数，把日出日落时间格式化为HH:mm格式
@@ -54,6 +55,9 @@ async function getSun() {
         alert("日出日落信息获取失败失败")
       }
     }
+onUnmounted(() => {
+  emitter.off('sendWeatherInfo', handler)
+})
 </script>
 
 <template>

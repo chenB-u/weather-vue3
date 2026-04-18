@@ -5,7 +5,7 @@
 import {useWeatherStore} from '../../store/weather'
 import {storeToRefs} from 'pinia'
 import emitter from '../../utiles/emitter'
-import { ref, watch } from 'vue'
+import { ref, watch} from 'vue'
 const weatherStore = useWeatherStore()
 const { cityName } = storeToRefs(weatherStore)
 const cityInfo = ref<any>({})

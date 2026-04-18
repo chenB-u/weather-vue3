@@ -4,7 +4,7 @@ defineOptions({
 })
 import {useWeatherStore} from '../../store/weather'
 import { storeToRefs } from 'pinia'
-import { watch, onMounted, ref } from 'vue'
+import { watch, ref } from 'vue'
 import axios from 'axios'
 const weatherStore = useWeatherStore()
 const { cityName } = storeToRefs(weatherStore)
@@ -30,18 +30,12 @@ async function getApiAir(Info:any) {
   }
 }
 const airToggle = ref<any>({})
-// 组件挂载时获取城市信息,等待fetchCityInfo完成
-onMounted(async () => {
-   cityInfo.value = await weatherStore.fetchCityInfo(cityName.value)
-   airData.value = await getApiAir(cityInfo.value)
-   airToggle.value = airData.value.indexes[0]
-})
 // 监听城市名称变化，获取新的空气质量数据
 watch(cityName,async (newVal) => {
   cityInfo.value = await weatherStore.fetchCityInfo(newVal)
   airData.value = await getApiAir(cityInfo.value)
   airToggle.value = airData.value.indexes[0]
-})
+},{immediate: true})
 </script>
 
 <template>
