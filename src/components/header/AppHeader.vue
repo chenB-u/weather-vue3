@@ -8,8 +8,8 @@
   import { ref } from 'vue'
   const weatherStore = useWeatherStore()
   const {cityName} = storeToRefs(weatherStore)
-  const inputValue = ref('')
-  function chanceCity() {
+  const inputValue = ref<string>('')
+  function chanceCity():void {
     cityName.value = inputValue.value
     inputValue.value = ''
   }

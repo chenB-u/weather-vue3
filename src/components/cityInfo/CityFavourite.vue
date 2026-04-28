@@ -7,12 +7,14 @@ import emitter from '../../utiles/emitter'
 import axios from 'axios'
 import { storeToRefs } from 'pinia'
 import { useWeatherStore }   from '../../store/weather'
+import type { weatherInterface } from '../types/Weather'
+
 const weatherStore = useWeatherStore()
 const {cityName} = storeToRefs(weatherStore)
-const cityList:any= ref<any>(JSON.parse(localStorage.getItem('localCityList') || '[]'))
-const starList:any = ref([])
-async function getStarList() {
-  const promise = cityList.value.map(async (item:any) => {
+const cityList= ref<string[]>(JSON.parse(localStorage.getItem('localCityList') || '[]'))
+const starList = ref<{name:string,weather:weatherInterface}[]>([])
+async function getStarList(): Promise<void> {
+  const promise = cityList.value.map(async (item:string):Promise<{name:string,weather:weatherInterface} | null> => {
     try {
       const starCityId = await axios({
         url: weatherStore.config.apiCity,
@@ -35,15 +37,15 @@ async function getStarList() {
         name: item,
         weather: starRes.data.now
       }
-    } catch (err) {
+    } catch (err:unknown) {
       console.log(`${item}城市请求错误`, err)
       return null
     }
   })
    starList.value = (await Promise.all(promise)).filter(item => item !== null)
-}
+  }
 getStarList()
-emitter.on('sendCityList', (value:any) => {
+emitter.on('sendCityList', (value:string[]) => {
   cityList.value = value
   getStarList()
 })

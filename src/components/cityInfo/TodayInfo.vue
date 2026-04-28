@@ -5,15 +5,17 @@
 import {useWeatherStore} from '../../store/weather'
 import {storeToRefs} from 'pinia'
 import emitter from '../../utiles/emitter'
-import { ref, watch} from 'vue'
+import { onUnmounted, ref, watch} from 'vue'
+import type { weatherInterface } from '../types/Weather'
+
 const weatherStore = useWeatherStore()
 const { cityName } = storeToRefs(weatherStore)
-const cityInfo = ref<any>({})
-const monthDay = ref('')
-const weekDay = ref('')
-//拿到天气信息
-emitter.on('sendWeatherInfo', async (value:any) => {
-   cityInfo.value = value
+const wetherInfo = ref<weatherInterface | null>(null)
+const monthDay = ref<string>('')
+const weekDay = ref<string>('')
+// 处理日期，用于渲染页面
+const handle = async function (value:weatherInterface):Promise<void> {
+   wetherInfo.value = value
    monthDay.value = new Date(value.obsTime).toLocaleDateString('zh-CN', {
       month: '2-digit', // 两位数月份
       day: '2-digit'    // 两位数日期
@@ -21,16 +23,18 @@ emitter.on('sendWeatherInfo', async (value:any) => {
    weekDay.value = new Date(value.obsTime).toLocaleDateString('zh-CN', {
       weekday: 'short' // 完整星期缩写
     })
-})
+}
+//拿到天气信息
+emitter.on('sendWeatherInfo', handle)
 // 从本地存储中获取收藏城市列表
-const cityList:any= ref<any>(JSON.parse(localStorage.getItem('localCityList') || '[]'))
+const cityList= ref<string[]>(JSON.parse(localStorage.getItem('localCityList') || '[]'))
 //根据本地存储是否收藏当前城市，判断星星的状态
-const isFavourite = ref(cityList.value.includes(cityName.value))
+const isFavourite = ref<boolean>(cityList.value.includes(cityName.value))
 // 监听城市名称变化，更新星星的状态
 watch(cityName, () => {
   isFavourite.value = cityList.value.includes(cityName.value)
 })
-function clickStar() {
+function clickStar():void{
   //点击改变星星的状态
   isFavourite.value = !isFavourite.value
   if(isFavourite.value) {
@@ -45,16 +49,19 @@ function clickStar() {
   //触发事件发送数据给CityFavourite组件
   emitter.emit('sendCityList', cityList.value)
 }
+onUnmounted(() => {
+  emitter.off('sendWeatherInfo', handle)
+})
 </script>
 
 <template>
   <div class="today-info">
     <h2>Now</h2>
     <div class="weather-info">
-      <p class="temp">{{cityInfo.temp}}°<span>C</span></p>
-      <i :class="`qi-${cityInfo.icon}`"></i>
+      <p class="temp">{{wetherInfo?.temp}}°<span>C</span></p>
+      <i :class="`qi-${wetherInfo?.icon}`"></i>
     </div>
-    <p class="statu">{{cityInfo.text}}</p>
+    <p class="statu">{{wetherInfo?.text}}</p>
     <div class="city-info">
       <p class="data"><i class="iconfont icon-rili"></i>{{weekDay}} {{monthDay}}</p>
       <p class="star" @click="clickStar"><i :class="['iconfont', isFavourite ? 'icon-jiaxingshoucangtianchong' : 'icon-jiaxingshoucang']"></i></p>

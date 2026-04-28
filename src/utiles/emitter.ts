@@ -1,5 +1,10 @@
 import mitt from 'mitt'
-const emitter = mitt()
+import type { weatherInterface } from '../components/types/Weather'
+type Event = {
+  sendWeatherInfo: weatherInterface
+  sendCityList: string[]
+}
+const emitter = mitt<Event>()
 export default emitter
 
 

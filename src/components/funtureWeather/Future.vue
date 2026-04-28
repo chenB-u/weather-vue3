@@ -6,11 +6,13 @@ import {useWeatherStore} from '../../store/weather'
 import { storeToRefs } from 'pinia'
 import axios from 'axios'
 import { ref, watch } from 'vue'
+import type { FutureInterface } from './Future'
+
 const weatherStore = useWeatherStore()
 const { cityId } = storeToRefs(weatherStore)
-const futureList = ref<any>([])
+const futureList = ref<FutureInterface[] | null>(null)
   //获取未来7天天气数据
-async function getFutureWeather() {
+async function getFutureWeather():Promise<FutureInterface[] | null> {
   try{
   const futureRes = await axios({
     url:weatherStore.config.apiFuture,
@@ -20,23 +22,26 @@ async function getFutureWeather() {
     }
   })
   return futureRes.data.daily
-  }catch(err) {
+  }catch(err:unknown) {
     console.error("未来7天天气接口失败", err)
     alert("未来7天天气信息获取失败失败")
+    return null
   }
 }
 //把拿到的数据日期格式化
-function formatDate(data:any) {
+function formatDate(data:string): string {
   const date = new Date(data)
   return date.toLocaleDateString('zh-CN', { weekday: 'long' })
 }
-async function formatFutureList() {
-  const futureData = await getFutureWeather()
-  futureList.value = futureData.map((item:any) => {
+async function formatFutureList():Promise<void> {
+  const futureData:FutureInterface[] | null = await getFutureWeather()
+  if(futureData) {
+    futureList.value = futureData.map((item:FutureInterface) => {
     //日期格式化并返回整个item
     item.fxDate = formatDate(item.fxDate)
     return item
   })
+  }
 }
 formatFutureList()
 // 监听城市ID变化，更新未来7天天气数据

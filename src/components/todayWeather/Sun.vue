@@ -7,10 +7,12 @@ import emitter from '../../utiles/emitter'
 import axios from 'axios'
 import {useWeatherStore} from '../../store/weather'
 import { storeToRefs } from 'pinia'
+import type { weatherInterface } from '../types/Weather'
+
 const weatherStore = useWeatherStore()
 let { cityId } = storeToRefs(weatherStore)
 //封装函数，把今日日期格式化为YYYYMMDD格式
-function formatDate(data:any) {
+function formatDate(data:string): string {
   const date = new Date(data)
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -19,23 +21,23 @@ function formatDate(data:any) {
   return time
 }
 //拿到来自Metric组件的今日日期，格式化并获取日出日落时间
-const handler =  async (value:any) => {
+const handler =  async (value:weatherInterface) => {
    data.value = formatDate(value.obsTime)
    await getSun()
 }
-let data:any = ref('')
+let data = ref<string>('')
 emitter.on('sendWeatherInfo', handler)
-let sunriseTime:any = ref('')
-let sunsetTime:any = ref('')
+let sunriseTime = ref<string>('')
+let sunsetTime = ref<string>('')
 //封装函数，把日出日落时间格式化为HH:mm格式
-function formatTime(data:any) {
+function formatTime(data:Date): string {
   const hour = data.getHours()
   const minute = data.getMinutes()
   const time = `${hour}:${minute}`
   return time
 }
 //封装函数，发请求获取日出日落时间并格式化为HH:mm格式
-async function getSun() {
+async function getSun(): Promise<void> {
       try {
         const sunRes = await axios({
           url: weatherStore.config.apiSun,
@@ -50,7 +52,7 @@ async function getSun() {
         const sunset = new Date(sunRes.data.sunset)
         sunriseTime.value = formatTime(sunrise)
         sunsetTime.value = formatTime(sunset)
-      } catch (err) {
+      } catch (err:unknown) {
         console.error("日出日落接口失败", err)
         alert("日出日落信息获取失败失败")
       }
