@@ -17,7 +17,15 @@ export const useWeatherStore = defineStore('weather', () => {
     apiFuture: import.meta.env.VITE_WEATHER_API_BASE + "/v7/weather/7d",
     apiSun: import.meta.env.VITE_WEATHER_API_BASE + "/v7/astronomy/sun"
   })
+  // 城市接口请求取消控制器
+  let abortController: AbortController | null = null
   async function fetchCityInfo(location: string): Promise<CityInfoInterface | null> {
+    //当前一个请求未返回时，取消当前请求，防止竞态条件导致错误
+    if (abortController) {
+      abortController.abort()
+    }
+    // 新建请求控制器
+    abortController = new AbortController()
     try {
       const cityRes = await axios({
         url: config.value.apiCity,
@@ -26,12 +34,19 @@ export const useWeatherStore = defineStore('weather', () => {
           key: config.value.key,
           location,
           range: 'cn'
-        }
+        },
+        //传递signal参数，放便请求监听signal,取消请求
+        signal: abortController.signal
       })
       cityInfo = cityRes.data.location[0]
       _cityId.value = cityInfo.id
       return cityInfo
-    } catch (err) {
+    } catch (err: any) {
+      //当请求被取消时，返回null
+      if (err.name === 'AbortError') {
+        abortController = null
+        return null
+      }
       console.error("城市接口失败", err)
       alert("天气信息获取失败失败")
       return null
