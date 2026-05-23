@@ -35,7 +35,8 @@ async function getApiAir(Info:CityInfoInterface): Promise<AirDataInterface | nul
 const airToggle = ref<AirIndexesInterface | null>(null)
 // 监听城市名称变化，获取新的空气质量数据
 watch(cityName,async (newVal: string) => {
-  const cityInfo = await weatherStore.fetchCityInfo(newVal)
+  await weatherStore.fetchCityInfo(newVal)
+  const cityInfo =  weatherStore.cityInfo
   airData.value = await getApiAir(cityInfo as CityInfoInterface)
   if(airData.value) {
     airToggle.value = airData.value.indexes[0]

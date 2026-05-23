@@ -75,8 +75,10 @@ function jumpCity(name:string) {
   margin:20px 0;
 }
 .favourite-list {
+  overflow: auto;
   padding: 20px;
   width: 250px;
+  max-height: 290px;
   background: var(--bg-color);
   border-radius: 20px;
   display: grid;
@@ -84,6 +86,7 @@ function jumpCity(name:string) {
   grid-template-rows: 1fr 1fr;
   gap: 20px;
   min-height: 290px;
+  scrollbar-width: none;
 }
 .favourite-list .city-item {
   padding: 10px 0;

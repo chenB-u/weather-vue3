@@ -6,10 +6,7 @@ import type { CityInfoInterface } from './CityInfo'
 export const useWeatherStore = defineStore('weather', () => {
   const _cityName = ref('北京市')
   const _cityId = ref('101010100')
-  let cityInfo: CityInfoInterface = {
-    id: '',
-    name: ''
-  }
+  let _cityInfo = ref<CityInfoInterface>({} as CityInfoInterface)
   const config = ref({
     key: import.meta.env.VITE_WEATHER_KEY,
     apiCity: import.meta.env.VITE_WEATHER_API_BASE + "/geo/v2/city/lookup",
@@ -38,17 +35,17 @@ export const useWeatherStore = defineStore('weather', () => {
         //传递signal参数，放便请求监听signal,取消请求
         signal: abortController.signal
       })
-      cityInfo = cityRes.data.location[0]
-      _cityId.value = cityInfo.id
-      return cityInfo
+      _cityInfo.value = cityRes.data.location[0]
+      _cityId.value = _cityInfo.value.id
+      return cityRes.data.location
     } catch (err: any) {
       //当请求被取消时，返回null
-      if (err.name === 'AbortError') {
+      if (axios.isCancel(err)) {
         abortController = null
         return null
       }
       console.error("城市接口失败", err)
-      alert("天气信息获取失败失败")
+      alert("城市信息获取失败")
       return null
     }
   }
@@ -65,5 +62,11 @@ export const useWeatherStore = defineStore('weather', () => {
       _cityId.value = newVal
     }
   })
-  return { cityName, cityId, config, fetchCityInfo }
+  const cityInfo = computed({
+    get: () => _cityInfo.value,
+    set: (newVal) => {
+      _cityInfo.value = newVal
+    }
+  })
+  return { cityName, cityId, cityInfo, config, fetchCityInfo }
 })
