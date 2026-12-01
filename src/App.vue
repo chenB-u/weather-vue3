@@ -15,6 +15,7 @@ import Future from './components/funtureWeather/Future.vue'
        <Future /> 
       </div>
     </div>
+    <router-view />
   </div>
 </template>
 
